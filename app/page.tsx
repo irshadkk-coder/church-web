@@ -15,6 +15,7 @@ import {
   RevealStagger,
 } from '../src/components/ParishMotion';
 import { RichWordPressContent } from '../src/components/RichWordPressContent';
+import { WorshipScheduleCarousel } from '../src/components/WorshipScheduleCarousel';
 import { YouTubeEmbedPlayer } from '../src/components/YouTubeEmbedPlayer';
 
 export const revalidate = 60;
@@ -106,26 +107,7 @@ export default async function HomePage() {
       </section>
 
       {/* Operational Worship Utility Ribbon */}
-      <section
-        aria-label="Weekly Worship Schedule Summary"
-        className="bg-[#FDFBF7] border-b border-[#DDD2BE]"
-      >
-        <RevealStagger className="max-w-7xl mx-auto px-6 sm:px-8 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-sm">
-          {settings.worship_schedule.map((item) => (
-            <RevealItem
-              key={`${item.day}-${item.time}`}
-              className="flex flex-col border-b sm:border-b-0 sm:border-r last:border-0 border-[#EAE2D3] pb-3 sm:pb-0 sm:pr-4"
-            >
-              <span className="text-xs tracking-[0.15em] uppercase text-[#766558] tabular-nums">
-                {item.day} · {item.time}
-              </span>
-              <span className="mt-1 font-display text-lg font-semibold text-[#2A1F18]">
-                {item.serviceName}
-              </span>
-            </RevealItem>
-          ))}
-        </RevealStagger>
-      </section>
+      <WorshipScheduleCarousel schedule={settings.worship_schedule} />
 
       {/* 2. Church Introduction (2-Column Editorial Split) */}
       <section className="max-w-7xl mx-auto px-6 sm:px-8 py-20 sm:py-24">

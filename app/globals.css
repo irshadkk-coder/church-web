@@ -75,6 +75,22 @@
   color: #6B1D2A;
 }
 
+@keyframes worship-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.worship-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: worship-marquee 34s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -82,5 +98,8 @@
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  .worship-marquee-track {
+    animation: none !important;
   }
 }
