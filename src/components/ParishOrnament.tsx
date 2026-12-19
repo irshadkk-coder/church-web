@@ -1,4 +1,5 @@
 import React from 'react';
+import { Reveal } from './ParishMotion';
 export { ArchivalImage } from './ArchivalImage';
 
 export function OrnateDivider({ className = '' }: { className?: string }) {
@@ -37,7 +38,7 @@ interface PageHeaderProps {
 export function PageHeader({ kicker, title, subtitle }: PageHeaderProps) {
   return (
     <section className="bg-[#F1EADF] border-b border-[#DDD2BE] py-14 sm:py-20">
-      <div className="max-w-4xl mx-auto px-6 text-center">
+      <Reveal className="max-w-4xl mx-auto px-6 text-center" y={12}>
         <p className="text-xs tracking-[0.22em] uppercase text-[#766558] font-medium">
           {kicker}
         </p>
@@ -50,7 +51,7 @@ export function PageHeader({ kicker, title, subtitle }: PageHeaderProps) {
             {subtitle}
           </p>
         )}
-      </div>
+      </Reveal>
     </section>
   );
 }

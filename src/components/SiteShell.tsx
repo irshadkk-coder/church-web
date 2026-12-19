@@ -4,7 +4,9 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { WPChurchSettings } from '../types/wordpress';
+import { ParishMotionProvider } from './ParishMotion';
 import { WordPressArchitectureModal } from './WordPressArchitectureModal';
 
 interface SiteShellProps {
@@ -48,7 +50,8 @@ export function SiteShell({ settings, children }: SiteShellProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col parchment-texture text-[#2A1F18]">
+    <ParishMotionProvider>
+      <div className="min-h-screen flex flex-col parchment-texture text-[#2A1F18]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-[#6B1D2A] focus:text-[#FDFBF7] focus:px-4 focus:py-2 focus:text-sm"
@@ -95,10 +98,10 @@ export function SiteShell({ settings, children }: SiteShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`py-1 text-[15px] transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+                  className={`py-1 text-[15px] transition-colors duration-300 whitespace-nowrap shrink-0 border-b-2 ${
                     active
                       ? 'text-[#6B1D2A] border-[#6B1D2A] font-medium'
-                      : 'text-[#4A3B31] border-transparent hover:text-[#2A1F18] hover:border-[#A68341]/60'
+                      : 'text-[#4A3B31] border-transparent hover:text-[#2A1F18] hover:border-[#A68341]/70'
                   }`}
                 >
                   {item.label}
@@ -111,7 +114,7 @@ export function SiteShell({ settings, children }: SiteShellProps) {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/contact"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-[#FDFBF7] bg-[#6B1D2A] hover:bg-[#4E131D] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A68341] focus-visible:ring-offset-2"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-[#FDFBF7] bg-[#6B1D2A] hover:bg-[#4E131D] transition-all duration-300 hover:-translate-y-px hover:shadow-sm whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A68341] focus-visible:ring-offset-2"
             >
               Contact Us
             </Link>
@@ -133,50 +136,58 @@ export function SiteShell({ settings, children }: SiteShellProps) {
         </div>
 
         {/* Mobile / Tablet Navigation Drawer */}
-        {mobileMenuOpen && (
-          <nav
-            id="mobile-parish-nav"
-            aria-label="Mobile Navigation"
-            className="lg:hidden bg-[#FDFBF7] border-t border-[#DDD2BE] px-6 py-4"
-          >
-            <ul className="divide-y divide-[#EAE2D3]">
-              <li>
-                <Link
-                  href="/"
-                  className={`block py-3 text-base ${
-                    pathname === '/' ? 'text-[#6B1D2A] font-semibold' : 'text-[#2A1F18]'
-                  }`}
-                >
-                  Home
-                </Link>
-              </li>
-              {PRIMARY_NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={`block py-3 text-base ${
-                      isActivePath(item.href) ? 'text-[#6B1D2A] font-semibold' : 'text-[#2A1F18]'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="/contact"
-                  className={`block py-3 text-base ${
-                    isActivePath('/contact')
-                      ? 'text-[#6B1D2A] font-semibold'
-                      : 'text-[#6B1D2A] font-medium'
-                  }`}
-                >
-                  Contact Us
-                </Link>
-              </li>
-            </ul>
-          </nav>
-        )}
+        <AnimatePresence initial={false}>
+          {mobileMenuOpen && (
+            <motion.nav
+              id="mobile-parish-nav"
+              aria-label="Mobile Navigation"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:hidden overflow-hidden bg-[#FDFBF7] border-t border-[#DDD2BE]"
+            >
+              <div className="px-6 py-4">
+                <ul className="divide-y divide-[#EAE2D3]">
+                  <li>
+                    <Link
+                      href="/"
+                      className={`block py-3 text-base transition-colors ${
+                        pathname === '/' ? 'text-[#6B1D2A] font-semibold' : 'text-[#2A1F18] hover:text-[#6B1D2A]'
+                      }`}
+                    >
+                      Home
+                    </Link>
+                  </li>
+                  {PRIMARY_NAV_ITEMS.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className={`block py-3 text-base transition-colors ${
+                          isActivePath(item.href) ? 'text-[#6B1D2A] font-semibold' : 'text-[#2A1F18] hover:text-[#6B1D2A]'
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link
+                      href="/contact"
+                      className={`block py-3 text-base transition-colors ${
+                        isActivePath('/contact')
+                          ? 'text-[#6B1D2A] font-semibold'
+                          : 'text-[#6B1D2A] font-medium'
+                      }`}
+                    >
+                      Contact Us
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <main id="main-content" className="flex-1">
@@ -338,6 +349,7 @@ export function SiteShell({ settings, children }: SiteShellProps) {
       </footer>
 
       <WordPressArchitectureModal open={guideOpen} onClose={() => setGuideOpen(false)} />
-    </div>
+      </div>
+    </ParishMotionProvider>
   );
 }

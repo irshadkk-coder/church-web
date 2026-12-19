@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Play, ExternalLink } from 'lucide-react';
 import { buildYouTubeEmbedUrl, formatParishDate } from '../lib/wpSanitizer';
 import type { ChurchVideo } from '../types/wordpress';
@@ -14,7 +15,7 @@ interface YouTubeEmbedPlayerProps {
 export function YouTubeEmbedPlayer({
   video,
   autoReveal = false,
-  posterImage = '/images/church_choir_organ_1797320730206.jpg',
+  posterImage = '/images/church_choir_organ_1797320730206.webp',
 }: YouTubeEmbedPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(autoReveal);
   const [clickedToPlay, setClickedToPlay] = useState(false);
@@ -26,7 +27,7 @@ export function YouTubeEmbedPlayer({
   };
 
   return (
-    <article className="bg-[#FDFBF7] border border-[#DDD2BE] flex flex-col">
+    <article className="w-full bg-[#FDFBF7] border border-[#DDD2BE] flex flex-col hover:border-[#B9A483] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-12px_rgba(42,31,24,0.14)] transition-all duration-300">
       <div className="relative aspect-video bg-[#221913] overflow-hidden border-b border-[#DDD2BE]">
         {isPlaying && embedUrl ? (
           <iframe
@@ -44,11 +45,13 @@ export function YouTubeEmbedPlayer({
             aria-label={`Play video: ${video.title}`}
             className="group relative w-full h-full block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A68341]"
           >
-            <img
+            <Image
               src={posterImage}
               alt={video.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover opacity-80 group-hover:opacity-90 transition-opacity duration-200"
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              unoptimized={/^https?:\/\//i.test(posterImage)}
+              className="object-cover opacity-80 group-hover:opacity-90 group-hover:scale-[1.03] transition-all duration-700 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1E1510]/85 via-[#1E1510]/35 to-transparent" />
             <div className="absolute inset-0 flex items-center justify-center">

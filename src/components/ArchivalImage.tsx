@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 
 interface ArchivalImageProps {
   src?: string;
@@ -22,18 +23,20 @@ export function ArchivalImage({
   const [failed, setFailed] = useState(false);
 
   return (
-    <figure className={className}>
+    <figure className={`group ${className}`}>
       <div
         className={`relative overflow-hidden bg-[#EAE2D3] border border-[#D8CCB6] ${aspectClass}`}
       >
         {src && !failed ? (
-          <img
+          <Image
             src={src}
             alt={alt}
-            referrerPolicy="no-referrer"
-            loading={priority ? 'eager' : 'lazy'}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            preload={priority}
+            unoptimized={/^https?:\/\//i.test(src)}
             onError={() => setFailed(true)}
-            className="w-full h-full object-cover"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F1EADF] to-[#E5D9C3]">

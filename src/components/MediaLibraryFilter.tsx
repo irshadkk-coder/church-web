@@ -7,11 +7,11 @@ import { EmptyState } from './StatusViews';
 import { YouTubeEmbedPlayer } from './YouTubeEmbedPlayer';
 
 const POSTER_CYCLE = [
-  '/images/church_hero_sanctuary_1797320733421.jpg',
-  '/images/church_choir_organ_1797320730206.jpg',
-  '/images/church_community_fellowship_1797320731983.jpg',
-  '/images/church_archive_manuscript_1797320731576.jpg',
-  '/images/church_exterior_heritage_1797320730172.jpg',
+  '/images/church_hero_sanctuary_1797320733421.webp',
+  '/images/church_choir_organ_1797320730206.webp',
+  '/images/church_community_fellowship_1797320731983.webp',
+  '/images/church_archive_manuscript_1797320731576.webp',
+  '/images/church_exterior_heritage_1797320730172.webp',
 ];
 
 interface MediaLibraryFilterProps {

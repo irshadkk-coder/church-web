@@ -10,11 +10,11 @@ import type {
 } from '../types/wordpress';
 
 export const PARISH_IMAGES = {
-  heroSanctuary: '/images/church_hero_sanctuary_1797320733421.jpg',
-  exteriorHeritage: '/images/church_exterior_heritage_1797320730172.jpg',
-  choirOrgan: '/images/church_choir_organ_1797320730206.jpg',
-  communityFellowship: '/images/church_community_fellowship_1797320731983.jpg',
-  archiveManuscript: '/images/church_archive_manuscript_1797320731576.jpg',
+  heroSanctuary: '/images/church_hero_sanctuary_1797320733421.webp',
+  exteriorHeritage: '/images/church_exterior_heritage_1797320730172.webp',
+  choirOrgan: '/images/church_choir_organ_1797320730206.webp',
+  communityFellowship: '/images/church_community_fellowship_1797320731983.webp',
+  archiveManuscript: '/images/church_archive_manuscript_1797320731576.webp',
 } as const;
 
 export const WP_SETTINGS_SEED: WPChurchSettings = {

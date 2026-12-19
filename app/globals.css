@@ -55,6 +55,12 @@
   border: 1px solid #CBBBA0;
   outline: 1px solid rgba(166, 131, 65, 0.35);
   outline-offset: -5px;
+  transition: border-color 300ms ease, outline-color 300ms ease, box-shadow 300ms ease;
+}
+
+.vintage-frame:hover {
+  border-color: #B9A483;
+  outline-color: rgba(166, 131, 65, 0.55);
 }
 
 /* Drop cap for historical essays */

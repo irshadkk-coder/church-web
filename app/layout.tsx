@@ -50,7 +50,7 @@ export const metadata: Metadata = {
       "Welcome to St. Mary's Historic Parish, a classic liturgical congregation rooted in scripture, reverent worship, and neighborhood care since 1884.",
     images: [
       {
-        url: '/images/church_hero_sanctuary_1797320733421.jpg',
+        url: '/images/church_hero_sanctuary_1797320733421.webp',
         alt: "St. Mary's Historic Parish Sanctuary",
       },
     ],
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     title: "St. Mary's Historic Parish – Est. 1884",
     description:
       "Explore Sunday worship times, parish history, ministries, recorded sermons, and parish publications at St. Mary's Historic Parish.",
-    images: ['/images/church_hero_sanctuary_1797320733421.jpg'],
+    images: ['/images/church_hero_sanctuary_1797320733421.webp'],
   },
 };
 
