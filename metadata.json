@@ -1,0 +1,6 @@
+{
+  "name": "St. Mary's Historic Parish",
+  "description": "A classic antique parish church website powered by a Headless WordPress REST API and Incremental Static Regeneration (ISR).",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
