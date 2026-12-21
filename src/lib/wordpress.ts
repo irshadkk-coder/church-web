@@ -84,7 +84,10 @@ async function fetchWordPressJson<T>(
 
     try {
       const response = await fetch(targetUrl, {
-        headers: { Accept: 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          'ngrok-skip-browser-warning': 'true',
+        },
         next: {
           revalidate: options.revalidateSeconds,
           tags: options.tags,
@@ -172,23 +175,36 @@ function normalizePost(raw: WPPost, categoriesById: Map<number, WPCategory>): Ne
 }
 
 function normalizeVideo(raw: WPVideoCPT): ChurchVideo | null {
-  const youtubeUrl = typeof raw.acf?.youtube_url === 'string' ? raw.acf.youtube_url : '';
+  const acf = raw.acf;
+  const meta = raw.meta;
+  const youtubeUrl =
+    typeof acf?.youtube_url === 'string' && acf.youtube_url.trim()
+      ? acf.youtube_url.trim()
+      : typeof meta?.youtube_url === 'string'
+        ? meta.youtube_url.trim()
+        : '';
   const youtubeId = extractYouTubeId(youtubeUrl);
   if (!youtubeId) return null;
+
+  const rawDescription =
+    (typeof acf?.video_description === 'string' && acf.video_description.trim()) ||
+    (typeof meta?.video_description === 'string' && meta.video_description.trim()) ||
+    raw.excerpt?.rendered ||
+    '';
 
   return {
     id: Number(raw.id) || 0,
     slug: String(raw.slug ?? ''),
     title: stripHtmlTags(raw.title?.rendered ?? ''),
-    description: stripHtmlTags(raw.excerpt?.rendered ?? ''),
+    description: stripHtmlTags(rawDescription),
     youtubeUrl,
     youtubeId,
-    speaker: raw.acf?.speaker ?? "St. Mary's Clergy",
-    series: raw.acf?.series ?? 'Parish Media',
-    recordedDate: raw.acf?.recorded_date ?? raw.date ?? '',
-    duration: raw.acf?.duration ?? '',
-    scriptureReference: raw.acf?.scripture_reference,
-    featured: Boolean(raw.acf?.featured),
+    speaker: acf?.speaker || meta?.speaker || "St. Mary's Clergy",
+    series: acf?.series || meta?.series || 'Parish Media',
+    recordedDate: acf?.recorded_date || meta?.recorded_date || raw.date || '',
+    duration: acf?.duration || meta?.duration || '',
+    scriptureReference: acf?.scripture_reference ?? meta?.scripture_reference,
+    featured: Boolean(acf?.featured ?? meta?.featured),
   };
 }
 
@@ -364,7 +380,7 @@ export async function getChurchVideos(): Promise<ChurchVideo[]> {
   const config = getWordPressConfig();
   const rawVideos = await fetchWordPressJson<WPVideoCPT[]>(
     '/church_video?per_page=24',
-    { revalidateSeconds: config.intervals.media, tags: ['media'] },
+    { revalidateSeconds: config.intervals.media, tags: ['media', 'videos'] },
     (data): data is WPVideoCPT[] => Array.isArray(data),
     () => WP_VIDEOS_SEED
   );
@@ -425,13 +441,15 @@ export async function getHomePagePayload(): Promise<HomePagePayload> {
     getChurchPdfs(),
   ]);
 
+  const featuredOnly = videos.filter((v) => v.featured);
+
   return {
     settings,
     homePage: homePage ?? normalizePage(WP_PAGES_SEED[0]),
     latestNews: news.slice(0, 3),
     upcomingEvents: events.slice(0, 4),
     ministries: ministries.slice(0, 4),
-    featuredVideos: videos.filter((v) => v.featured).slice(0, 3),
+    featuredVideos: (featuredOnly.length > 0 ? featuredOnly : videos).slice(0, 3),
     latestPdfs: pdfs.slice(0, 3),
   };
 }

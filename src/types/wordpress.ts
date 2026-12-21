@@ -62,13 +62,24 @@ export interface WPVideoCPT {
   slug: string;
   date: string;
   title: WPRenderedField;
-  excerpt: WPRenderedField;
-  acf: {
-    youtube_url: string;
-    speaker: string;
-    series: string;
-    recorded_date: string;
-    duration: string;
+  excerpt?: WPRenderedField;
+  acf?: {
+    youtube_url?: string;
+    video_description?: string;
+    speaker?: string;
+    series?: string;
+    recorded_date?: string;
+    duration?: string;
+    scripture_reference?: string;
+    featured?: boolean;
+  };
+  meta?: {
+    youtube_url?: string;
+    video_description?: string;
+    speaker?: string;
+    series?: string;
+    recorded_date?: string;
+    duration?: string;
     scripture_reference?: string;
     featured?: boolean;
   };
