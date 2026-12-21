@@ -91,13 +91,24 @@ export interface WPPdfCPT {
   slug: string;
   date: string;
   title: WPRenderedField;
-  excerpt: WPRenderedField;
-  acf: {
-    pdf_url: string;
-    category: string;
-    file_size: string;
-    page_count: number;
-    published_date: string;
+  excerpt?: WPRenderedField;
+  acf?: {
+    pdf_url?: string;
+    pdf_description?: string;
+    category?: string;
+    file_size?: string;
+    page_count?: number;
+    published_date?: string;
+    issue_number?: string;
+    summary_sections?: string[];
+  };
+  meta?: {
+    pdf_url?: string;
+    pdf_description?: string;
+    category?: string;
+    file_size?: string;
+    page_count?: number;
+    published_date?: string;
     issue_number?: string;
     summary_sections?: string[];
   };
@@ -109,11 +120,18 @@ export interface WPEventCPT {
   slug: string;
   date: string;
   title: WPRenderedField;
-  excerpt: WPRenderedField;
-  acf: {
-    event_date: string;
-    event_time: string;
-    location: string;
+  excerpt?: WPRenderedField;
+  acf?: {
+    event_date?: string;
+    event_time?: string;
+    location?: string;
+    liturgical_season?: string;
+    contact_email?: string;
+  };
+  meta?: {
+    event_date?: string;
+    event_time?: string;
+    location?: string;
     liturgical_season?: string;
     contact_email?: string;
   };
@@ -124,14 +142,22 @@ export interface WPMinistryCPT {
   id: number;
   slug: string;
   title: WPRenderedField;
-  excerpt: WPRenderedField;
-  content: WPRenderedField;
-  acf: {
-    category: string;
-    meeting_schedule: string;
-    location: string;
-    leader_name: string;
-    leader_email: string;
+  excerpt?: WPRenderedField;
+  content?: WPRenderedField;
+  acf?: {
+    category?: string;
+    meeting_schedule?: string;
+    location?: string;
+    leader_name?: string;
+    leader_email?: string;
+    featured_image_url?: string;
+  };
+  meta?: {
+    category?: string;
+    meeting_schedule?: string;
+    location?: string;
+    leader_name?: string;
+    leader_email?: string;
     featured_image_url?: string;
   };
 }

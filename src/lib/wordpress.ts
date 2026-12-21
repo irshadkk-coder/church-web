@@ -209,51 +209,72 @@ function normalizeVideo(raw: WPVideoCPT): ChurchVideo | null {
 }
 
 function normalizePdf(raw: WPPdfCPT): ChurchPdf | null {
-  const pdfUrl = typeof raw.acf?.pdf_url === 'string' ? raw.acf.pdf_url : '';
+  const acf = raw.acf;
+  const meta = raw.meta;
+  const pdfUrl =
+    typeof acf?.pdf_url === 'string' && acf.pdf_url.trim()
+      ? acf.pdf_url.trim()
+      : typeof meta?.pdf_url === 'string'
+        ? meta.pdf_url.trim()
+        : '';
   if (!pdfUrl || !isSafeUrl(pdfUrl)) return null;
+
+  const rawDescription =
+    (typeof acf?.pdf_description === 'string' && acf.pdf_description.trim()) ||
+    (typeof meta?.pdf_description === 'string' && meta.pdf_description.trim()) ||
+    raw.excerpt?.rendered ||
+    '';
 
   return {
     id: Number(raw.id) || 0,
     slug: String(raw.slug ?? ''),
     title: stripHtmlTags(raw.title?.rendered ?? ''),
-    description: stripHtmlTags(raw.excerpt?.rendered ?? ''),
+    description: stripHtmlTags(rawDescription),
     pdfUrl,
-    category: raw.acf?.category ?? 'Parish Publications',
-    fileSize: raw.acf?.file_size ?? 'PDF',
-    pageCount: Number(raw.acf?.page_count) || 1,
-    publishedDate: raw.acf?.published_date ?? raw.date ?? '',
-    issueNumber: raw.acf?.issue_number,
-    summarySections: Array.isArray(raw.acf?.summary_sections) ? raw.acf.summary_sections : [],
+    category: acf?.category || meta?.category || 'Parish Publications',
+    fileSize: acf?.file_size || meta?.file_size || 'PDF',
+    pageCount: Number(acf?.page_count ?? meta?.page_count) || 1,
+    publishedDate: acf?.published_date || meta?.published_date || raw.date || '',
+    issueNumber: acf?.issue_number ?? meta?.issue_number,
+    summarySections: Array.isArray(acf?.summary_sections)
+      ? acf.summary_sections
+      : Array.isArray(meta?.summary_sections)
+        ? meta.summary_sections
+        : [],
   };
 }
 
 function normalizeEvent(raw: WPEventCPT): ChurchEvent {
+  const acf = raw.acf;
+  const meta = raw.meta;
   return {
     id: Number(raw.id) || 0,
     slug: String(raw.slug ?? ''),
     title: stripHtmlTags(raw.title?.rendered ?? ''),
     summary: stripHtmlTags(raw.excerpt?.rendered ?? ''),
-    eventDate: raw.acf?.event_date ?? raw.date ?? '',
-    eventTime: raw.acf?.event_time ?? '',
-    location: raw.acf?.location ?? 'Main Sanctuary',
-    liturgicalSeason: raw.acf?.liturgical_season,
-    contactEmail: raw.acf?.contact_email,
+    eventDate: acf?.event_date || meta?.event_date || raw.date || '',
+    eventTime: acf?.event_time || meta?.event_time || '',
+    location: acf?.location || meta?.location || 'Main Sanctuary',
+    liturgicalSeason: acf?.liturgical_season ?? meta?.liturgical_season,
+    contactEmail: acf?.contact_email ?? meta?.contact_email,
   };
 }
 
 function normalizeMinistry(raw: WPMinistryCPT): ChurchMinistry {
+  const acf = raw.acf;
+  const meta = raw.meta;
   return {
     id: Number(raw.id) || 0,
     slug: String(raw.slug ?? ''),
     title: stripHtmlTags(raw.title?.rendered ?? ''),
     summary: stripHtmlTags(raw.excerpt?.rendered ?? ''),
     contentHtml: typeof raw.content?.rendered === 'string' ? raw.content.rendered : '',
-    category: raw.acf?.category ?? 'Parish Ministry',
-    meetingSchedule: raw.acf?.meeting_schedule ?? '',
-    location: raw.acf?.location ?? '',
-    leaderName: raw.acf?.leader_name ?? 'Parish Office',
-    leaderEmail: raw.acf?.leader_email ?? 'office@stmaryshistoricparish.org',
-    featuredImageUrl: safeImageUrl(raw.acf?.featured_image_url),
+    category: acf?.category || meta?.category || 'Parish Ministry',
+    meetingSchedule: acf?.meeting_schedule || meta?.meeting_schedule || '',
+    location: acf?.location || meta?.location || '',
+    leaderName: acf?.leader_name || meta?.leader_name || 'Parish Office',
+    leaderEmail: acf?.leader_email || meta?.leader_email || 'office@stmaryshistoricparish.org',
+    featuredImageUrl: safeImageUrl(acf?.featured_image_url ?? meta?.featured_image_url),
   };
 }
 
@@ -266,7 +287,10 @@ export async function getChurchSettings(): Promise<WPChurchSettings> {
 
     try {
       const response = await fetch(`${baseRoot}/parish/v1/settings`, {
-        headers: { Accept: 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          'ngrok-skip-browser-warning': 'true',
+        },
         next: {
           revalidate: config.intervals.settings,
           tags: ['settings'],
@@ -394,14 +418,22 @@ export async function getChurchPdfs(): Promise<ChurchPdf[]> {
   const config = getWordPressConfig();
   const rawPdfs = await fetchWordPressJson<WPPdfCPT[]>(
     '/church_pdf?per_page=30',
-    { revalidateSeconds: config.intervals.downloads, tags: ['downloads'] },
+    { revalidateSeconds: config.intervals.downloads, tags: ['downloads', 'pdfs'] },
     (data): data is WPPdfCPT[] => Array.isArray(data),
     () => WP_PDFS_SEED
   );
 
-  return rawPdfs
+  const normalized = rawPdfs
     .map(normalizePdf)
     .filter((doc): doc is ChurchPdf => doc !== null);
+
+  if (normalized.length === 0) {
+    return WP_PDFS_SEED.map(normalizePdf).filter(
+      (doc): doc is ChurchPdf => doc !== null
+    );
+  }
+
+  return normalized;
 }
 
 export async function getChurchEvents(): Promise<ChurchEvent[]> {
@@ -426,6 +458,10 @@ export async function getChurchMinistries(): Promise<ChurchMinistry[]> {
     (data): data is WPMinistryCPT[] => Array.isArray(data),
     () => WP_MINISTRIES_SEED
   );
+
+  if (rawMinistries.length === 0) {
+    return WP_MINISTRIES_SEED.map(normalizeMinistry);
+  }
 
   return rawMinistries.map(normalizeMinistry);
 }
