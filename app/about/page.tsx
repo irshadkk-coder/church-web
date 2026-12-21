@@ -1,12 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getPageBySlug } from '../../src/lib/wordpress';
+import { getStaticSeedPageBySlug } from '../../src/lib/wordpress';
 import { ArchivalImage, OrnateDivider, PageHeader } from '../../src/components/ParishOrnament';
 import { RichWordPressContent } from '../../src/components/RichWordPressContent';
 import { EmptyState } from '../../src/components/StatusViews';
-
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'About Us',
@@ -15,8 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/about' },
 };
 
-export default async function AboutPage() {
-  const page = await getPageBySlug('about-us');
+export default function AboutPage() {
+  const page = getStaticSeedPageBySlug('about-us');
 
   if (!page) {
     return (

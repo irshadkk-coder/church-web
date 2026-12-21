@@ -121,28 +121,65 @@ function safeImageUrl(url: string | undefined): string | undefined {
 }
 
 function normalizePage(raw: WPPage): ChurchPage {
+  const acf = raw.acf;
+  const meta = raw.meta;
+  const embeddedMedia = raw._embedded?.['wp:featuredmedia']?.[0];
+  const embeddedCaption = stripHtmlTags(embeddedMedia?.caption?.rendered ?? '');
+
   return {
     id: Number(raw.id) || 0,
     slug: String(raw.slug ?? ''),
     title: stripHtmlTags(raw.title?.rendered ?? ''),
-    subtitle: typeof raw.acf?.subtitle === 'string' ? raw.acf.subtitle : '',
+    subtitle:
+      typeof acf?.subtitle === 'string'
+        ? acf.subtitle
+        : typeof meta?.subtitle === 'string'
+          ? meta.subtitle
+          : '',
     excerpt: stripHtmlTags(raw.excerpt?.rendered ?? ''),
     contentHtml: typeof raw.content?.rendered === 'string' ? raw.content.rendered : '',
     modifiedAt: String(raw.modified ?? new Date().toISOString()),
-    heroQuote: typeof raw.acf?.hero_quote === 'string' ? raw.acf.hero_quote : undefined,
+    heroQuote:
+      typeof acf?.hero_quote === 'string'
+        ? acf.hero_quote
+        : typeof meta?.hero_quote === 'string'
+          ? meta.hero_quote
+          : undefined,
     heroQuoteSource:
-      typeof raw.acf?.hero_quote_source === 'string' ? raw.acf.hero_quote_source : undefined,
-    featuredImageUrl: safeImageUrl(raw.acf?.featured_image_url),
+      typeof acf?.hero_quote_source === 'string'
+        ? acf.hero_quote_source
+        : typeof meta?.hero_quote_source === 'string'
+          ? meta.hero_quote_source
+          : undefined,
+    featuredImageUrl: safeImageUrl(
+      acf?.featured_image_url ?? meta?.featured_image_url ?? embeddedMedia?.source_url
+    ),
     featuredImageCaption:
-      typeof raw.acf?.featured_image_caption === 'string'
-        ? raw.acf.featured_image_caption
-        : undefined,
-    historicalMilestones: Array.isArray(raw.acf?.historical_milestones)
-      ? raw.acf.historical_milestones
-      : [],
-    clergyLeadership: Array.isArray(raw.acf?.clergy_leadership) ? raw.acf.clergy_leadership : [],
-    worshipSchedule: Array.isArray(raw.acf?.worship_schedule) ? raw.acf.worship_schedule : [],
-    coreBeliefs: Array.isArray(raw.acf?.core_beliefs) ? raw.acf.core_beliefs : [],
+      typeof acf?.featured_image_caption === 'string'
+        ? acf.featured_image_caption
+        : typeof meta?.featured_image_caption === 'string'
+          ? meta.featured_image_caption
+          : embeddedCaption || undefined,
+    historicalMilestones: Array.isArray(acf?.historical_milestones)
+      ? acf.historical_milestones
+      : Array.isArray(meta?.historical_milestones)
+        ? meta.historical_milestones
+        : [],
+    clergyLeadership: Array.isArray(acf?.clergy_leadership)
+      ? acf.clergy_leadership
+      : Array.isArray(meta?.clergy_leadership)
+        ? meta.clergy_leadership
+        : [],
+    worshipSchedule: Array.isArray(acf?.worship_schedule)
+      ? acf.worship_schedule
+      : Array.isArray(meta?.worship_schedule)
+        ? meta.worship_schedule
+        : [],
+    coreBeliefs: Array.isArray(acf?.core_beliefs)
+      ? acf.core_beliefs
+      : Array.isArray(meta?.core_beliefs)
+        ? meta.core_beliefs
+        : [],
   };
 }
 
@@ -342,12 +379,18 @@ export async function getCategories(): Promise<WPCategory[]> {
   );
 }
 
+export function getStaticSeedPageBySlug(slug: string): ChurchPage | null {
+  const safeSlug = slug.replace(/[^a-z0-9-]/gi, '').toLowerCase();
+  const match = WP_PAGES_SEED.find((page) => page.slug === safeSlug);
+  return match ? normalizePage(match) : null;
+}
+
 export async function getPageBySlug(slug: string): Promise<ChurchPage | null> {
   const safeSlug = slug.replace(/[^a-z0-9-]/gi, '').toLowerCase();
   const config = getWordPressConfig();
 
   const pages = await fetchWordPressJson<WPPage[]>(
-    `/pages?slug=${encodeURIComponent(safeSlug)}`,
+    `/pages?slug=${encodeURIComponent(safeSlug)}&_embed`,
     {
       revalidateSeconds: config.intervals.pages,
       tags: ['pages', `page:${safeSlug}`],

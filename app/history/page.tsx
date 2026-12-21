@@ -2,12 +2,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { getPageBySlug } from '../../src/lib/wordpress';
+import { getStaticSeedPageBySlug } from '../../src/lib/wordpress';
 import { ArchivalImage, OrnateDivider, PageHeader } from '../../src/components/ParishOrnament';
 import { RichWordPressContent } from '../../src/components/RichWordPressContent';
 import { EmptyState } from '../../src/components/StatusViews';
-
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Church History (1884 – Present)',
@@ -16,8 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/history' },
 };
 
-export default async function HistoryPage() {
-  const page = await getPageBySlug('church-history');
+export default function HistoryPage() {
+  const page = getStaticSeedPageBySlug('church-history');
 
   if (!page) {
     return (
